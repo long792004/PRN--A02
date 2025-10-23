@@ -1,0 +1,175 @@
+﻿@page
+@model NguyenThanhLong_SE18C.NET_A02.Pages.Staff.CategoryManagementModel
+@{
+    ViewData["Title"] = "Category Management - Staff";
+}
+
+<style>
+    /* ===== OMBRE THEME ===== */
+    body {
+        background: linear-gradient(135deg, #ff512f, #dd2476);
+        min-height: 100vh;
+    }
+    .card {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .card-header, .modal-header {
+        background: linear-gradient(to right, #ff512f, #f09819);
+        color: #fff;
+        border-radius: 16px 16px 0 0 !important;
+        border: none;
+    }
+    .btn-primary {
+        background: linear-gradient(to right, #ff512f, #f09819);
+        border: none;
+    }
+    .btn-primary:hover {
+        background: linear-gradient(to right, #f09819, #ff512f);
+    }
+    .btn-success {
+        background: linear-gradient(to right, #f09819, #ff512f);
+        border: none;
+    }
+    .btn-success:hover {
+        background: linear-gradient(to right, #ff512f, #f09819);
+    }
+    .btn-outline-primary {
+        color: #ff512f;
+        border-color: #ff512f;
+    }
+    .btn-outline-primary:hover {
+        background: #ff512f;
+        color: #fff;
+    }
+    h2 {
+        font-weight: 700;
+        background: linear-gradient(to right, #ff512f, #f09819);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .table thead {
+        background: linear-gradient(to right, #ff512f, #f09819);
+        color: #fff;
+    }
+    .modal-content {
+        border-radius: 16px;
+        border: none;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: #f09819;
+        box-shadow: 0 0 5px rgba(240, 152, 25, 0.5);
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Category Management</h2>
+            <p class="text-light">Manage news categories</p>
+        </div>
+        <div>
+            <a href="/Staff/NewsManagement" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left"></i> Manage News
+            </a>
+        </div>
+    </div>
+
+    @if (Model.SuccessMessage != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @Model.SuccessMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model.ErrorMessage != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @Model.ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <form method="get" class="d-flex">
+                        <input type="text" name="searchTerm" value="@Model.SearchTerm" 
+                               class="form-control me-2" placeholder="Search categories..." />
+                        <button type="submit" class="btn btn-primary">Search</button>
+                        @if (!string.IsNullOrEmpty(Model.SearchTerm))
+                        {
+                            <a href="/Staff/CategoryManagement" class="btn btn-outline-secondary ms-2">Clear</a>
+                        }
+                    </form>
+                </div>
+                <div class="col-md-4 text-end">
+                    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#createCategoryModal">
+                        <i class="bi bi-plus-lg"></i> Create Category
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 text-white">Category List</h5>
+            <i class="bi bi-tags-fill text-white fs-4"></i>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Category Name</th>
+                            <th>Description</th>
+                            <th>Parent Category</th>
+                            <th>Status</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <tr>
+                                <td>@category.CategoryID</td>
+                                <td>@category.CategoryName</td>
+                                <td>@category.CategoryDescription</td>
+                                <td>@(category.ParentCategory?.CategoryName ?? "None")</td>
+                                <td>
+                                    @if (category.IsActive == true)
+                                    {
+                                        <span class="badge bg-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <button class="btn btn-sm btn-primary me-1"
+                                            onclick="editCategory(@category.CategoryID, '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(category.CategoryName ?? ""))', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(category.CategoryDescription ?? ""))', @(category.ParentCategoryID?.ToString() ?? "null"), @(category.IsActive?.ToString().ToLower() ?? "false"))">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger"
+                                            onclick="confirmDelete(@category.CategoryID, '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(category.CategoryName ?? ""))' )">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Giữ nguyên các modal & script -->
+@* ... phần modal và script y như bạn gửi, không thay đổi logic *@

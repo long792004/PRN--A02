@@ -1,0 +1,171 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "FU News - Home";
+}
+
+<style>
+    /* === Tone màu cam-đỏ ombre === */
+    body {
+        background: linear-gradient(135deg, #ff7e00, #ff0033);
+        background-attachment: fixed;
+        color: #222;
+        font-family: "Segoe UI", sans-serif;
+    }
+
+    /* Tiêu đề chính */
+    h1.display-5 {
+        background: linear-gradient(to right, #ff7e00, #ff0033);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 800;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+
+    /* Form tìm kiếm */
+    .form-control {
+        border-radius: 30px;
+        padding-left: 20px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .btn-outline-primary {
+        border-color: #ff4d00;
+        color: #ff4d00;
+        border-radius: 30px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .btn-outline-primary:hover {
+        background: linear-gradient(to right, #ff7e00, #ff0033);
+        color: white;
+        border-color: transparent;
+    }
+
+    .btn-outline-secondary {
+        border-radius: 30px;
+    }
+
+    /* Card tin tức */
+    .card {
+        border: none;
+        border-radius: 16px;
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        background: rgba(255,255,255,0.9);
+        backdrop-filter: blur(6px);
+    }
+
+    .card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 8px 20px rgba(255, 80, 0, 0.3);
+    }
+
+    .card-title {
+        color: #cc2b00;
+        font-weight: 600;
+    }
+
+    .badge.bg-primary {
+        background: linear-gradient(to right, #ff7e00, #ff0033);
+        color: white;
+        border: none;
+    }
+
+    .badge.bg-secondary {
+        background-color: #ff785a !important;
+    }
+
+    .alert-info {
+        background: rgba(255,255,255,0.9);
+        border: none;
+        color: #444;
+    }
+
+    /* Căn giữa & khoảng cách */
+    .container {
+        max-width: 1200px;
+    }
+
+    .lead.text-muted {
+        color: #f5f5f5 !important;
+        font-weight: 400;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row mb-4 text-center">
+        <div class="col-md-12">
+            <h1 class="display-5 fw-bold">FU News Management</h1>
+            <p class="lead text-muted">Stay updated with the latest news and articles</p>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-8 mx-auto">
+            <form method="get" class="d-flex">
+                <input type="text" name="searchTerm" value="@Model.SearchTerm" 
+                       class="form-control me-2" placeholder="Search news articles..." />
+                <button type="submit" class="btn btn-outline-primary">Search</button>
+                @if (!string.IsNullOrEmpty(Model.SearchTerm))
+                {
+                    <a href="/" class="btn btn-outline-secondary ms-2">Clear</a>
+                }
+            </form>
+        </div>
+    </div>
+
+    @if (Model.NewsArticles.Any())
+    {
+        <div class="row g-4">
+            @foreach (var article in Model.NewsArticles)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="badge bg-primary">@article.Category?.CategoryName</span>
+                                <small class="text-muted">@article.CreatedDate?.ToString("MMM dd, yyyy")</small>
+                            </div>
+                            <h5 class="card-title">@article.NewsTitle</h5>
+                            <h6 class="card-subtitle mb-2 text-muted">@article.Headline</h6>
+                            <p class="card-text">
+                                @if (article.NewsContent?.Length > 150)
+                                {
+                                    @article.NewsContent.Substring(0, 150)<text>...</text>
+                                }
+                                else
+                                {
+                                    @article.NewsContent
+                                }
+                            </p>
+                            @if (article.NewsTags.Any())
+                            {
+                                <div class="mb-2">
+                                    @foreach (var newsTag in article.NewsTags)
+                                    {
+                                        <span class="badge bg-secondary me-1">@newsTag.Tag?.TagName</span>
+                                    }
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(article.NewsSource))
+                            {
+                                <small class="text-muted">Source: @article.NewsSource</small>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info text-center" role="alert">
+            <h4 class="alert-heading">No News Articles Found</h4>
+            <p>@(string.IsNullOrEmpty(Model.SearchTerm) ? 
+                "There are no active news articles available at the moment." : 
+                $"No results found for '{Model.SearchTerm}'.")</p>
+        </div>
+    }
+</div>

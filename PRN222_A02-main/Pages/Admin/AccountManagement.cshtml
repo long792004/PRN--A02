@@ -1,0 +1,222 @@
+﻿@page
+@model NguyenThanhLong_SE18C.NET_A02.Pages.Admin.AccountManagementModel
+@{
+    ViewData["Title"] = "Account Management - Admin";
+}
+
+<div class="container-fluid py-4 gradient-bg text-white rounded-4 shadow-lg">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">👥 Account Management</h2>
+            <p class="opacity-75">Manage system accounts effectively</p>
+        </div>
+        <div>
+            <a href="/Admin/Reports" class="btn btn-outline-light fw-semibold hover-glow">
+                <i class="bi bi-graph-up"></i> View Reports
+            </a>
+        </div>
+    </div>
+
+    @if (Model.SuccessMessage != null)
+    {
+        <div class="alert alert-success shadow-sm fw-semibold">
+            <i class="bi bi-check-circle-fill"></i> @Model.SuccessMessage
+        </div>
+    }
+
+    @if (Model.ErrorMessage != null)
+    {
+        <div class="alert alert-danger shadow-sm fw-semibold">
+            <i class="bi bi-exclamation-triangle-fill"></i> @Model.ErrorMessage
+        </div>
+    }
+
+    <div class="card glass-card mb-4">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <form method="get" class="d-flex">
+                        <input type="text" name="searchTerm" value="@Model.SearchTerm" 
+                               class="form-control border-danger-subtle me-2" placeholder="🔍 Search by name or email..." />
+                        <button type="submit" class="btn btn-ombre fw-semibold">Search</button>
+                        @if (!string.IsNullOrEmpty(Model.SearchTerm))
+                        {
+                            <a href="/Admin/AccountManagement" class="btn btn-outline-secondary ms-2">Clear</a>
+                        }
+                    </form>
+                </div>
+                <div class="col-md-4 text-end">
+                    <button type="button" class="btn btn-success fw-semibold hover-glow"
+                            data-bs-toggle="modal" data-bs-target="#createAccountModal">
+                        <i class="bi bi-plus-lg"></i> Create Account
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card glass-card shadow-lg">
+        <div class="card-header bg-ombre text-white fw-bold">
+            System Accounts
+        </div>
+        <div class="card-body bg-light-subtle rounded-bottom">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-center">
+                    <thead class="table-ombre text-white">
+                        <tr>
+                            <th>Account ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var account in Model.Accounts)
+                        {
+                            <tr>
+                                <td>@account.AccountID</td>
+                                <td class="fw-semibold text-dark">@account.AccountName</td>
+                                <td>@account.AccountEmail</td>
+                                <td>
+                                    @if (account.AccountRole == 1)
+                                    {
+                                        <span class="badge bg-primary px-3 py-2">Staff</span>
+                                    }
+                                    else if (account.AccountRole == 2)
+                                    {
+                                        <span class="badge bg-info px-3 py-2">Lecturer</span>
+                                    }
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-ombre me-1"
+                                            onclick="editAccount(@account.AccountID, '@account.AccountName', '@account.AccountEmail', @account.AccountRole)">
+                                        <i class="bi bi-pencil-square"></i> Edit
+                                    </button>
+                                    <button class="btn btn-sm btn-danger"
+                                            onclick="confirmDelete(@account.AccountID, '@account.AccountName')">
+                                        <i class="bi bi-trash3"></i> Delete
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Account Modal -->
+<div class="modal fade" id="createAccountModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header bg-ombre text-white">
+                <h5 class="modal-title">Create New Account</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" asp-page-handler="Create">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Account ID</label>
+                        <input type="number" name="accountId" class="form-control border-danger-subtle" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Name</label>
+                        <input type="text" name="accountName" class="form-control border-danger-subtle" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="accountEmail" class="form-control border-danger-subtle" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="accountPassword" class="form-control border-danger-subtle" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Role</label>
+                        <select name="accountRole" class="form-select border-danger-subtle" required>
+                            <option value="1">Staff</option>
+                            <option value="2">Lecturer</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-ombre">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+
+@section Scripts {
+    <script>
+        function editAccount(id, name, email, role) {
+            document.getElementById('editAccountId').value = id;
+            document.getElementById('editAccountName').value = name;
+            document.getElementById('editAccountEmail').value = email;
+            document.getElementById('editAccountRole').value = role;
+            document.getElementById('editAccountPassword').value = '';
+            new bootstrap.Modal(document.getElementById('editAccountModal')).show();
+        }
+
+        function confirmDelete(id, name) {
+            document.getElementById('deleteAccountId').value = id;
+            document.getElementById('deleteAccountName').textContent = name;
+            new bootstrap.Modal(document.getElementById('deleteModal')).show();
+        }
+    </script>
+}
+
+<style>
+    /* 🔥 Gradient cam–đỏ */
+    .gradient-bg {
+        background: linear-gradient(135deg, #ff7e00, #ff0033);
+        color: white;
+    }
+
+    /* Glassmorphism card */
+    .glass-card {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(6px);
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Ombre header và button */
+    .bg-ombre, .table-ombre, .btn-ombre {
+        background: linear-gradient(45deg, #ff7e00, #ff0033);
+        color: #fff !important;
+    }
+
+    .btn-ombre {
+        border: none;
+        transition: 0.3s ease;
+    }
+
+    .btn-ombre:hover {
+        opacity: 0.9;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(255, 80, 0, 0.4);
+    }
+
+    .hover-glow:hover {
+        box-shadow: 0 0 12px rgba(255, 80, 0, 0.6);
+        transform: scale(1.03);
+    }
+
+    /* Input border màu nhẹ */
+    .border-danger-subtle {
+        border: 2px solid rgba(255, 102, 0, 0.4);
+        transition: 0.3s ease;
+    }
+
+    .border-danger-subtle:focus {
+        border-color: #ff4500;
+        box-shadow: 0 0 6px rgba(255, 80, 0, 0.4);
+    }
+</style>

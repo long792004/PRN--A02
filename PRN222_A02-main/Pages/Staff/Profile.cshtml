@@ -1,0 +1,175 @@
+﻿@page
+@model NguyenThanhLong_SE18C.NET_A02.Pages.Staff.ProfileModel
+@{
+    ViewData["Title"] = "My Profile - Staff";
+}
+
+<style>
+    /* Tone cam-đỏ ombre toàn trang */
+    body {
+        background: linear-gradient(135deg, #ff7e00, #ff0033);
+        min-height: 100vh;
+        font-family: "Segoe UI", sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Card profile */
+    .card {
+        border: none;
+        border-radius: 18px;
+        box-shadow: 0 8px 30px rgba(255, 80, 0, 0.3);
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(6px);
+        transition: transform 0.3s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    /* Header */
+    .card-header {
+        background: linear-gradient(to right, #ff7e00, #ff0033);
+        color: white;
+        font-weight: 600;
+        padding: 1rem 1.5rem;
+    }
+
+    .card-header h3 {
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .btn-outline-primary {
+        color: white;
+        border-color: white;
+        border-radius: 25px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-outline-primary:hover {
+        background: white;
+        color: #ff4d00;
+        border-color: white;
+    }
+
+    /* Form */
+    .form-label {
+        color: #ff4d00;
+        font-weight: 600;
+    }
+
+    .form-control {
+        border-radius: 12px;
+        border: 1px solid #ffae84;
+        box-shadow: none;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .form-control:focus {
+        border-color: #ff4d00;
+        box-shadow: 0 0 0 0.2rem rgba(255, 100, 0, 0.25);
+    }
+
+    .btn-primary {
+        background: linear-gradient(to right, #ff7e00, #ff0033);
+        border: none;
+        border-radius: 30px;
+        padding: 12px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(255, 80, 0, 0.4);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(255, 50, 0, 0.5);
+    }
+
+    .alert-success {
+        background: linear-gradient(to right, #00c851, #007e33);
+        color: white;
+        border: none;
+        border-radius: 12px;
+    }
+
+    .alert-danger {
+        background: linear-gradient(to right, #ff7e00, #ff0033);
+        color: white;
+        border: none;
+        border-radius: 12px;
+    }
+
+    .container {
+        max-width: 900px;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3>My Profile</h3>
+                        <a href="/Staff/NewsManagement" class="btn btn-outline-primary">Back to News Management</a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if (Model.SuccessMessage != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            @Model.SuccessMessage
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @if (Model.ErrorMessage != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            @Model.ErrorMessage
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <form method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Account ID</label>
+                            <input type="text" class="form-control" value="@Model.Account?.AccountID" disabled />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Name</label>
+                            <input type="text" name="accountName" class="form-control" 
+                                   value="@Model.Account?.AccountName" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="accountEmail" class="form-control" 
+                                   value="@Model.Account?.AccountEmail" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">New Password (leave blank to keep current)</label>
+                            <input type="password" name="newPassword" class="form-control" 
+                                   placeholder="Enter new password" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Role</label>
+                            <input type="text" class="form-control" value="Staff" disabled />
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">Update Profile</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

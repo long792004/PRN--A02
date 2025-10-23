@@ -1,0 +1,207 @@
+﻿@page
+@model NguyenThanhLong_SE18C.NET_A02.Pages.Lecturer.NewsViewModel
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+@{
+    ViewData["Title"] = "News Articles - Lecturer";
+}
+
+<style>
+    /* ==== CAM - ĐỎ OMBRE THEME ==== */
+    body {
+        background: linear-gradient(135deg, #ff512f, #dd2476);
+        min-height: 100vh;
+    }
+    h2 {
+        font-weight: 700;
+        background: linear-gradient(to right, #ff512f, #f09819);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .card {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        background: #fff;
+    }
+    .card:hover {
+        transform: translateY(-5px);
+        transition: 0.25s;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    .card-header, .modal-header {
+        background: linear-gradient(to right, #ff512f, #f09819);
+        color: #fff;
+        border: none;
+        border-radius: 16px 16px 0 0;
+    }
+    .btn-primary {
+        background: linear-gradient(to right, #ff512f, #f09819);
+        border: none;
+    }
+    .btn-primary:hover {
+        background: linear-gradient(to right, #f09819, #ff512f);
+    }
+    .btn-outline-primary {
+        color: #ff512f;
+        border-color: #ff512f;
+    }
+    .btn-outline-primary:hover {
+        background: linear-gradient(to right, #ff512f, #f09819);
+        color: white;
+    }
+    .badge.bg-primary {
+        background: linear-gradient(to right, #ff512f, #f09819);
+    }
+    .modal-content {
+        border-radius: 16px;
+        border: none;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.25);
+    }
+    .form-control:focus {
+        border-color: #ff512f;
+        box-shadow: 0 0 5px rgba(255, 81, 47, 0.5);
+    }
+    .text-muted {
+        color: #777 !important;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 text-white">
+        <div>
+            <h2>News Articles</h2>
+            <p class="text-light">View active news articles</p>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="d-flex">
+                <input type="text" name="searchTerm" value="@Model.SearchTerm"
+                       class="form-control me-2" placeholder="Search active news articles..." />
+                <button type="submit" class="btn btn-primary">Search</button>
+                @if (!string.IsNullOrEmpty(Model.SearchTerm))
+                {
+                    <a href="/Lecturer/NewsView" class="btn btn-outline-secondary ms-2">Clear</a>
+                }
+            </form>
+        </div>
+    </div>
+
+    @if (Model.NewsArticles.Any())
+    {
+        <div class="row g-4">
+            @foreach (var article in Model.NewsArticles)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="badge bg-primary">@article.Category?.CategoryName</span>
+                                <small class="text-muted">@article.CreatedDate?.ToString("MMM dd, yyyy")</small>
+                            </div>
+                            <h5 class="card-title fw-bold">@article.NewsTitle</h5>
+                            <h6 class="card-subtitle mb-3 text-muted">@article.Headline</h6>
+                            <p class="card-text">
+                                @if (article.NewsContent?.Length > 200)
+                                {
+                                    @article.NewsContent.Substring(0, 200)<text>...</text>
+                                }
+                                else
+                                {
+                                    @article.NewsContent
+                                }
+                            </p>
+                            @if (article.NewsTags.Any())
+                            {
+                                <div class="mb-2">
+                                    @foreach (var newsTag in article.NewsTags)
+                                    {
+                                        <span class="badge bg-secondary me-1">@newsTag.Tag?.TagName</span>
+                                    }
+                                </div>
+                            }
+                            <hr />
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    <i class="bi bi-person"></i> @article.CreatedBy?.AccountName
+                                </small>
+                                @if (!string.IsNullOrEmpty(article.NewsSource))
+                                {
+                                    <small class="text-muted">
+                                        <i class="bi bi-link"></i> @article.NewsSource
+                                    </small>
+                                }
+                            </div>
+                            <button class="btn btn-sm btn-outline-primary mt-3 w-100"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#detailModal@(article.NewsArticleID)">
+                                View Details
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detail Modal -->
+                <div class="modal fade" id="detailModal@(article.NewsArticleID)" tabindex="-1">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">@article.NewsTitle</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="mb-3">
+                                    <span class="badge bg-primary">@article.Category?.CategoryName</span>
+                                    <span class="badge bg-success">Active</span>
+                                </div>
+                                <h6 class="text-muted mb-3">@article.Headline</h6>
+                                <div class="mb-3">
+                                    <strong>Content:</strong>
+                                    <p class="mt-2">@article.NewsContent</p>
+                                </div>
+                                @if (article.NewsTags.Any())
+                                {
+                                    <div class="mb-3">
+                                        <strong>Tags:</strong><br/>
+                                        @foreach (var newsTag in article.NewsTags)
+                                        {
+                                            <span class="badge bg-secondary me-1">@newsTag.Tag?.TagName</span>
+                                        }
+                                    </div>
+                                }
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <strong>Created By:</strong> @article.CreatedBy?.AccountName
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Created Date:</strong> @article.CreatedDate?.ToString("MMMM dd, yyyy hh:mm tt")
+                                    </div>
+                                </div>
+                                @if (!string.IsNullOrEmpty(article.NewsSource))
+                                {
+                                    <div class="mt-3">
+                                        <strong>Source:</strong> @article.NewsSource
+                                    </div>
+                                }
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info text-center shadow-sm" role="alert">
+            <h4 class="alert-heading text-danger">No News Articles Found</h4>
+            <p>@(string.IsNullOrEmpty(Model.SearchTerm) ? 
+                "There are no active news articles available at the moment." : 
+                $"No results found for '{Model.SearchTerm}'.")</p>
+        </div>
+    }
+</div>
